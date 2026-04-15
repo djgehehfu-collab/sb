@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terror Entry System</title>
+    <style>
+        /* إضافة خط رعب بسيط إذا لم يتوفر Chiller في النظام */
+        @font-face {
+            font-family: 'HorrorFont';
+            src: local('Chiller'), local('Creepster-Regular'), local('Courier New');
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050000; /* أسود قاتم جداً مع لمحة أحمر */
+            overflow: hidden;
+            font-family: 'HorrorFont', 'Courier New', monospace;
+            cursor: crosshair; /* تغيير المؤشر لشكل قناص */
+        }
+
+        /* حاوية الفيديو */
+        #video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            z-index: 1;
+            filter: grayscale(50%) contrast(150%) brightness(80%); /* فلتر مرعب على الفيديو */
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* النص الأحمر المرعب */
+        #main-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #880000; /* أحمر دموي غامق */
+            font-size: 4rem;
+            text-shadow: 0 0 15px #ff0000, 2px 2px 2px #000;
+            z-index: 10;
+            white-space: nowrap;
+            transition: all 1.5s ease-in-out;
+            letter-spacing: 5px;
+            /* إضافة تأثير التشويش */
+            animation: glitch 1s infinite;
+        }
+
+        /* حركة النص للنزل تحت */
+        .move-down {
+            top: 85% !important;
+            font-size: 2rem !important;
+            opacity: 0.7;
+        }
+
+        /* الأكواد المتساقطة (الخلفية) - الآن حمراء وقاتمة */
+        .falling-text {
+            position: absolute;
+            color: rgba(60, 0, 0, 0.4); /* أحمر خافت جداً */
+            font-size: 1rem;
+            font-family: 'Courier New', monospace; /* خط أكواد */
+            white-space: nowrap;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: 5;
+        }
+
+        @keyframes fall {
+            from { transform: translateY(-100vh); }
+            to { transform: translateY(100vh); }
+        }
+
+        /* تأثير التشويش والرعشة للنص الرئيسي */
+        @keyframes glitch {
+            0% { transform: translate(-50%, -50%) translate(0); }
+            20% { transform: translate(-50%, -50%) translate(-3px, 3px); }
+            40% { transform: translate(-50%, -50%) translate(-3px, -3px); }
+            60% { transform: translate(-50%, -50%) translate(3px, 3px); }
+            80% { transform: translate(-50%, -50%) translate(3px, -3px); }
+            100% { transform: translate(-50%, -50%) translate(0); }
+        }
+
+        /* حاوية الرماد المتطاير (Confetti) */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworks-canvas"></canvas>
+
+    <div id="main-text">تَـحْـذِيـر</div>
+
+    <div id="video-container">
+        <video id="myVideo" muted loop>
+            <source src="https://cdn.discordapp.com/attachments/985295471901806606/1493930243931639848/ssstik.io_26_iw_1776251108538.mp4?ex=69e0c276&is=69df70f6&hm=af6ad7f48cb1a7369da0c817080c25123b059093303f1a76f50a688c29ef5848&" type="video/mp4">
+        </video>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const mainText = document.getElementById('main-text');
+        const videoContainer = document.getElementById('video-container');
+        const video = document.getElementById('myVideo');
+
+        // 1. إعداد الكتابة المرعبة (اكتب نصك هنا)
+        const myCustomText = "ياسبككككك / الان _مع .العرض"; 
+        
+        
+        // تأثير طباعة بسيط للنص الرئيسي
+        let charIndex = 0;
+        mainText.innerText = "";
+        function typeWriter() {
+            if (charIndex < myCustomText.length) {
+                mainText.innerText += myCustomText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, Math.random() * 200 + 50); // سرعة متغيرة للتوتر
+            }
+        }
+        
+        // ابدأ الكتابة بعد ثانية
+        setTimeout(typeWriter, 1000);
+
+        // 2. تسلسل الأحداث
+        // نزيد الوقت قليلاً ليعطي مجالاً للنص أن ينكتب
+        setTimeout(() => {
+            // ظهور الفيديو
+            videoContainer.style.display = 'block';
+            
+            // محاولة تشغيل الصوت (قد تحظرها المتصفحات إذا لم يتفاعل المستخدم)
+            video.muted = false; // نجرب نشغل الصوت لرعب أكبر
+            video.play().catch(error => {
+                console.log("الصوت محظور حتى يتفاعل المستخدم");
+                video.muted = true; // نرجع ميوت لو انحظر
+                video.play();
+            });
+
+            // نزول النص تحت
+            setTimeout(() => {
+                mainText.classList.add('move-down');
+                startFallingCode(); // تشغيل الأكواد المتساقطة الحمراء
+                startDarkParticles();   // تشغيل الرماد المتطاير
+            }, 1500);
+
+        }, 5500); // يبدأ الفيديو بعد وقت كاف للكتابة (5.5 ثانية)
+
+        // وظيفة الأكواد المتساقطة (Binary) باللون الأحمر الداكن
+        function startFallingCode() {
+            setInterval(() => {
+                const div = document.createElement('div');
+                div.classList.add('falling-text');
+                
+                // إنشاء سطر باينري عشوائي
+                let binaryLine = "";
+                for(let i=0; i<15; i++) {
+                    binaryLine += Math.round(Math.random());
+                }
+                
+                div.innerText = binaryLine;
+                div.style.left = Math.random() * 100 + "vw";
+                div.style.animationDuration = (Math.random() * 3 + 2) + "s"; // سرعات مختلفة
+                div.style.opacity = Math.random() * 0.5; // شفافية متغيرة
+                document.body.appendChild(div);
+
+                setTimeout(() => div.remove(), 5000);
+            }, 150);
+        }
+
+        // وظيفة الرماد المتطاير (Dark Particles)
+        function startDarkParticles() {
+            var duration = 20 * 1000; // تطير لمدة 20 ثانية
+            var animationEnd = Date.now() + duration;
+            // ألوان: أسود، أحمر غامق، رمادي غامق
+            var horrorColors = ['#000000', '#440000', '#222222'];
+
+            var defaults = { startVelocity: 20, spread: 360, ticks: 100, zIndex: 0, colors: horrorColors };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 30 * (timeLeft / duration);
+              // تتساقط من الأعلى كأنه رماد
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.9), y: Math.random() - 0.2 } }));
+            }, 300);
+        }
+    </script>
+</body>
+</html>
